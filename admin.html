@@ -73,6 +73,8 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .ri { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 72px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
 .ri img, .rd img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--card); }
 .ri b { display: block; font-size: 18px; line-height: 1.3; } .ri small { display: block; font-family: var(--name); font-size: 16px; color: var(--mute); line-height: 1.2; overflow-wrap: anywhere; }
+.ri small.why { font-family: var(--sans); font-size: 14px; color: var(--warn); line-height: 1.35; margin-top: 2px; }
+.cnt + .rl + .cnt { margin-top: 28px; }
 .ri .g { font-size: 14px; color: var(--mute); text-align: right; max-width: 6.5em; }
 .rd { padding-top: 20px; max-width: 680px; }
 .rd .hd { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin: 12px 0 20px; } .rd .hd img { width: 96px; height: 96px; border-radius: 18px; }
@@ -283,6 +285,7 @@ function prep(r, pub) {
   const steps = String(r.method || "").split(/\n/).map(s => s.replace(/^\s*→\s*/, "").replace(/\s*→\s*/g, " → ").trim()).filter(Boolean);
   const base = Array.isArray(p.base) ? p.base : [];
   return { n: r.n, en, ko: ko || en, glass, glassFull: gs, ing, steps, gar: r.garnish || "", hot: r.hot, base, abv: p.abv,
+    nk: flat([r.n, en, ko].join(" ")),
     key: flat([r.n, en, ko, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
 }
 async function openRec() {
@@ -320,9 +323,15 @@ function drawRec() {
   if (!R) return;
   const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(flat);
   const hit = R.filter(r => (!fb || r.base.includes(fb)) && (!fg || r.glass === fg) && words.every(w => r.key.includes(w)));
+  // 이름에 맞는 잔을 먼저, 재료·만드는 법에서만 걸린 잔은 아래에 따로 묶고 걸린 글자를 보여 준다
+  const byName = words.length ? hit.filter(r => words.every(w => r.nk.includes(w))) : hit;
+  const byText = words.length ? hit.filter(r => !byName.includes(r)) : [];
+  const why = r => { const w = words.find(w => !r.nk.includes(w)); return [...r.ing, ...r.steps, r.gar, r.glassFull].find(s => flat(s).includes(w)) || ""; };
+  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`;
   $("rec").innerHTML = `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
-    <div class="rl">${hit.map(r => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`).join("")
-      || `<div class="empty"><b>맞는 레시피가 없어요</b>글자를 줄이거나 위 버튼을 '전체'로 바꿔 보세요.</div>`}</div>`;
+    <div class="rl">${byName.map(r => item(r)).join("")}</div>
+    ${byText.length ? `<p class="cnt">재료·만드는 법에 들어 있어요 ${byText.length}개</p><div class="rl">${byText.map(r => item(r, why(r))).join("")}</div>` : ""}
+    ${hit.length ? "" : `<div class="empty"><b>맞는 레시피가 없어요</b>글자를 줄이거나 위 버튼을 '전체'로 바꿔 보세요.</div>`}`;
   $("rec").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
 }
 function showRec(n) {
