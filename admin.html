@@ -79,6 +79,7 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .reset { justify-self: start; }
 .more summary { color: var(--fg); font-weight: 700; text-decoration: none; min-height: 48px; padding: 0 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
 .more summary::after { content: "펼치기"; margin-left: 10px; font-weight: 500; font-size: 13px; color: var(--mute); } .more[open] summary::after { content: "접기"; }
+.rd .lore { font-size: 17px; line-height: 1.55; color: #CBD6D5; margin: 14px 0 4px; }
 .ri .story { display: block; font-size: 15px; color: #CBD6D5; line-height: 1.45; margin-top: 4px; }
 .ri .tags { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 13px; color: var(--nm); font-weight: 600; }
 .ri.big { align-items: start; padding: 14px 0; }
@@ -435,6 +436,7 @@ function showRec(n) {
     <button class="btn text" id="back">← 목록으로</button>
     <div class="hd"><img src="img/${r.n}.webp" alt="" width="96" height="96"><div><h1>${esc(r.ko)}</h1>${r.ko !== r.en ? `<div class="en">${esc(r.en)}</div>` : ""}</div></div>
     <div class="meta"><span>${esc(r.glassFull)}</span>${r.abv != null ? (r.abv === 0 ? `<span>논알콜</span>` : `<span>약 ${esc(r.abv)}%</span>`) : ""}${r.hot ? `<span class="hot">따뜻하게</span>` : ""}<span>No.${r.n}</span></div>
+    ${r.t.story ? `<p class="lore">${esc(r.t.story)}</p>` : ""}
     <h2>재료</h2><ul class="ings">${r.ing.map(s => `<li>${amt(s)}</li>`).join("")}</ul>
     <h2>만드는 순서</h2><ol class="steps">${r.steps.map(s => `<li><span>${amt(s)}</span></li>`).join("")}</ol>
     ${r.gar ? `<h2>장식·부재료</h2><p class="gar">${esc(r.gar)}</p>` : ""}</article>`;
