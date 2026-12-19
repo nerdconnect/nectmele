@@ -90,6 +90,7 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .ri small.why { font-family: var(--sans); font-size: 14px; color: var(--warn); line-height: 1.35; margin-top: 2px; }
 .cnt + .rl + .cnt { margin-top: 28px; }
 .ri .g { font-size: 14px; color: var(--mute); text-align: right; max-width: 6.5em; }
+.ri .abv { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; } .ri .abv.strong { color: var(--warn); }
 .rd { padding-top: 20px; max-width: 680px; }
 .rd .hd { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin: 12px 0 20px; } .rd .hd img { width: 96px; height: 96px; border-radius: 18px; }
 .rd h1 { margin: 0; font-size: clamp(28px, 7.5vw, 38px); } .rd .en { font-family: var(--name); font-size: 20px; color: var(--mute); line-height: 1.2; }
@@ -390,7 +391,7 @@ function drawAsk() {
   const fav = ASK.fav ? R.find(r => r.raw.startsWith(ASK.fav)) : null;
   const out = R.map(r => rate(r, fav)).filter(Boolean).sort((a, b) => b.s - a.s || a.r.n - b.r.n).slice(0, 12);
   $("res").innerHTML = out.length ? `<p class="cnt">잘 맞는 순서예요</p><div class="rl">${out.map(({ r, hit }) =>
-    `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`).join("")}</div>`
+    `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`).join("")}</div>`
     : `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`;
   $("res").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
 }
@@ -402,6 +403,8 @@ $("mode").addEventListener("click", ev => {
   $("rec").innerHTML = ""; drawRec(); window.scrollTo(0, 0);
 });
 
+// 목록에 도수: 0은 논알콜, 모르면 안 쓴다. 18% 넘으면 눈에 띄게
+const abvTag = r => r.abv == null ? "" : r.abv === 0 ? `<span class="abv">논알콜</span>` : `<span class="abv${r.abv >= 18 ? " strong" : ""}">${esc(r.abv)}%</span>`;
 function drawRec() {
   if (!R) return;
   if (mode === "ask") { drawAsk(); return; }
@@ -411,7 +414,7 @@ function drawRec() {
   const byName = words.length ? hit.filter(r => words.every(w => r.nk.includes(w))) : hit;
   const byText = words.length ? hit.filter(r => !byName.includes(r)) : [];
   const why = r => { const w = words.find(w => !r.nk.includes(w)); return [...r.ing, ...r.steps, r.gar, r.glassFull].find(s => flat(s).includes(w)) || ""; };
-  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`;
+  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
   $("rec").innerHTML = `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
     <div class="rl">${byName.map(r => item(r)).join("")}</div>
     ${byText.length ? `<p class="cnt">재료·만드는 법에 들어 있어요 ${byText.length}개</p><div class="rl">${byText.map(r => item(r, why(r))).join("")}</div>` : ""}
@@ -425,7 +428,7 @@ function showRec(n) {
   $("rec").innerHTML = `<article class="rd">
     <button class="btn text" id="back">← 목록으로</button>
     <div class="hd"><img src="img/${r.n}.webp" alt="" width="96" height="96"><div><h1>${esc(r.ko)}</h1>${r.ko !== r.en ? `<div class="en">${esc(r.en)}</div>` : ""}</div></div>
-    <div class="meta"><span>${esc(r.glassFull)}</span>${r.abv != null ? `<span>약 ${esc(r.abv)}%</span>` : ""}${r.hot ? `<span class="hot">따뜻하게</span>` : ""}<span>No.${r.n}</span></div>
+    <div class="meta"><span>${esc(r.glassFull)}</span>${r.abv != null ? (r.abv === 0 ? `<span>논알콜</span>` : `<span>약 ${esc(r.abv)}%</span>`) : ""}${r.hot ? `<span class="hot">따뜻하게</span>` : ""}<span>No.${r.n}</span></div>
     <h2>재료</h2><ul class="ings">${r.ing.map(s => `<li>${amt(s)}</li>`).join("")}</ul>
     <h2>만드는 순서</h2><ol class="steps">${r.steps.map(s => `<li><span>${amt(s)}</span></li>`).join("")}</ol>
     ${r.gar ? `<h2>장식·부재료</h2><p class="gar">${esc(r.gar)}</p>` : ""}</article>`;
