@@ -338,7 +338,7 @@ $("q").addEventListener("input", () => { if (cur) closeRec(true); drawRec(); });
 $("q").addEventListener("keydown", ev => { if (ev.key === "Enter") ev.target.blur(); });
 // ---------- 취향으로 추천 ----------
 // 손님 설문과 같은 맛 정보(cocktails.json)로 점수를 매긴다. 누를 때마다 바로 다시 고른다.
-let mode = "find", moreOpen = false;
+let mode = "find", moreOpen = false, nearN = 10;
 const ASK = { lvl: "", sweet: "", taste: [], fruit: [], no: [], fav: "" };
 const QS = [
   { k: "lvl", t: "얼마나 세게", o: [["술 없이", "논알콜"], ["술맛 거의 안 나게", "약하게"], ["살짝 기분 좋게", "적당히"], ["술맛 제대로", "세게"]] },
@@ -380,20 +380,26 @@ function drawAsk() {
       const k = b.parentElement.dataset.k, v = b.dataset.v;
       if (Array.isArray(ASK[k])) ASK[k] = ASK[k].includes(v) ? ASK[k].filter(x => x !== v) : [...ASK[k], v];
       else ASK[k] = ASK[k] === v ? "" : v;   // 다시 누르면 풀린다
-      drawAsk();
+      nearN = 10; drawAsk();
     });
-    $("reset").addEventListener("click", () => { Object.assign(ASK, { lvl: "", sweet: "", taste: [], fruit: [], no: [], fav: "" }); drawAsk(); window.scrollTo(0, 0); });
+    $("reset").addEventListener("click", () => { nearN = 10; Object.assign(ASK, { lvl: "", sweet: "", taste: [], fruit: [], no: [], fav: "" }); drawAsk(); window.scrollTo(0, 0); });
   }
   $("ask").querySelectorAll(".chips").forEach(c => { const cur = ASK[c.dataset.k]; c.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(Array.isArray(cur) ? cur.includes(b.dataset.v) : cur === b.dataset.v))); });
   const nMore = ASK.fruit.length + ASK.no.length + (ASK.fav ? 1 : 0);
   $("msum").textContent = `향·빼기·좋아하는 칵테일${nMore ? ` (${nMore}개 고름)` : " 더 고르기"}`;
   if (!asked()) { $("res").innerHTML = `<div class="empty" style="margin-top:20px"><b>손님한테 물어보면서 눌러 보세요</b>하나만 눌러도 바로 골라 드려요. 다시 누르면 풀려요.</div>`; return; }
   const fav = ASK.fav ? R.find(r => r.raw.startsWith(ASK.fav)) : null;
-  const out = R.map(r => rate(r, fav)).filter(Boolean).sort((a, b) => b.s - a.s || a.r.n - b.r.n).slice(0, 12);
-  $("res").innerHTML = out.length ? `<p class="cnt">잘 맞는 순서예요</p><div class="rl">${out.map(({ r, hit }) =>
-    `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`).join("")}</div>`
-    : `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`;
+  const out = R.map(r => rate(r, fav)).filter(Boolean).sort((a, b) => b.s - a.s || a.r.n - b.r.n);
+  // 고른 조건(세기·단맛·맛 하나하나·향 하나하나·좋아하는 칵테일)에 전부 맞으면 '딱 맞아요'로 개수 제한 없이 다 보여 준다
+  const need = (ASK.lvl && ASK.lvl !== "술 없이" ? 1 : 0) + (ASK.sweet ? 1 : 0) + ASK.taste.length + ASK.fruit.length + (fav ? 1 : 0);
+  const full = out.filter(o => o.hit.length >= need), near = out.filter(o => o.hit.length < need);
+  const row = ({ r, hit }) => `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
+  $("res").innerHTML = !out.length ? `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`
+    : (full.length ? `<p class="cnt">딱 맞아요 ${full.length}개</p><div class="rl">${full.map(row).join("")}</div>` : `<p class="cnt">고른 조건에 전부 맞는 건 없어요. 가까운 순서예요.</p>`)
+    + (near.length ? `${full.length ? `<p class="cnt">조금 다르지만 가까워요</p>` : ""}<div class="rl">${near.slice(0, nearN).map(row).join("")}</div>`
+      + (near.length > nearN ? `<button class="btn line small" id="more" style="margin-top:16px">더 보기 (${near.length - nearN}개 남음)</button>` : "") : "");
   $("res").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
+  const mb = $("more"); if (mb) mb.addEventListener("click", () => { const y = window.scrollY; nearN += 20; drawAsk(); window.scrollTo(0, y); });
 }
 $("mode").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b || b.dataset.m === mode) return;
