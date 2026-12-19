@@ -68,6 +68,20 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: var(--card); color: #CBD6D5; font-size: 15px; cursor: pointer; }
 .chips button[aria-pressed="true"] { background: var(--nm); color: var(--on-nm); font-weight: 700; }
+.fw { display: grid; gap: 10px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--card); }
+.seg button { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--mute); font-size: 15px; font-weight: 700; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: #0A0D0D; }
+.ask { display: grid; gap: 14px; padding-top: 18px; }
+.ask h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--mute); } .ask h3 small { font-weight: 500; font-size: 13px; }
+.ask .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+.ask .no button[aria-pressed="true"] { background: var(--late); color: #1A0805; }
+.reset { justify-self: start; }
+.more summary { color: var(--fg); font-weight: 700; text-decoration: none; min-height: 48px; padding: 0 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.more summary::after { content: "펼치기"; margin-left: 10px; font-weight: 500; font-size: 13px; color: var(--mute); } .more[open] summary::after { content: "접기"; }
+.ri .story { display: block; font-size: 15px; color: #CBD6D5; line-height: 1.45; margin-top: 4px; }
+.ri .tags { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 13px; color: var(--nm); font-weight: 600; }
+.ri.big { align-items: start; padding: 14px 0; }
 .cnt { margin: 18px 0 6px; font-size: 14px; color: var(--mute); }
 .rl { display: grid; }
 .ri { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 72px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
@@ -93,7 +107,7 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 </style></head><body>
 <header class="top"><div><img src="nm-emblem.png" alt="넥트멜레"><div class="conn" id="conn" hidden></div><button class="btn small snd" id="snd" hidden></button></div>
 <nav class="tabs" id="tabs" hidden><button data-v="ord" aria-pressed="true">주문 <span class="pc" id="pc"></span></button><button data-v="rec" aria-pressed="false">레시피 찾기</button></nav>
-<section class="find" id="find" hidden><input id="q" type="search" placeholder="이름, 재료, 번호로 찾기 (예: 피냐, 깔루아)" aria-label="레시피 찾기" autocomplete="off" enterkeyhint="search"><div class="chips" id="cb" aria-label="베이스 술"></div><div class="chips" id="cg" aria-label="잔"></div></section></header>
+<section class="find" id="find" hidden><div class="seg" id="mode"><button data-m="find" aria-pressed="true">이름·재료로 찾기</button><button data-m="ask" aria-pressed="false">취향으로 추천</button></div><div class="fw" id="fw"><input id="q" type="search" placeholder="이름, 재료, 번호로 찾기 (예: 피냐, 깔루아)" aria-label="레시피 찾기" autocomplete="off" enterkeyhint="search"><div class="chips" id="cb" aria-label="베이스 술"></div><div class="chips" id="cg" aria-label="잔"></div></div></section></header>
 <div class="wrap"><main id="app"></main><main id="rec" hidden></main></div>
 <div class="toast" id="toast" role="status"></div><div class="sr" id="live" aria-live="assertive"></div>
 <script>
@@ -276,7 +290,8 @@ function setView(v) {
 }
 $("tabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b && b.dataset.v !== view) { if (cur) closeRec(true); setView(b.dataset.v); } });
 function prep(r, pub) {
-  const [en, ko] = names(r.name), p = pub.get(r.n) || {};
+  // 'Mood Mujae (무드무제)· Non-Alcoholic Highball (…)'처럼 이름이 둘이면 앞의 것만 쓴다
+  const [en, ko] = names(String(r.name || "").split(/·\s/)[0]), p = pub.get(r.n) || {};
   const gs = String(r.glass || ""), gm = gs.match(/\((.*?)\)/);
   // 버튼에는 잔 이름만 ('하이볼잔 / 얼음가득' → 하이볼잔). 덧붙인 설명은 레시피 화면에서 그대로 보여 준다
   const glass = (gm ? gm[1] : gs).split(/\s[\/=-]\s/)[0].replace(/\s*\d+\s*ml/i, "").trim();
@@ -285,8 +300,9 @@ function prep(r, pub) {
   const steps = String(r.method || "").split(/\n/).map(s => s.replace(/^\s*→\s*/, "").replace(/\s*→\s*/g, " → ").trim()).filter(Boolean);
   const base = Array.isArray(p.base) ? p.base : [];
   return { n: r.n, en, ko: ko || en, glass, glassFull: gs, ing, steps, gar: r.garnish || "", hot: r.hot, base, abv: p.abv,
-    nk: flat([r.n, en, ko].join(" ")),
-    key: flat([r.n, en, ko, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
+    nk: flat([r.n, en, ko].join(" ")), raw: String(r.name || ""),
+    t: { lvl: p.lvl, sweet: p.sweet, taste: p.taste || [], fruit: p.fruit || [], style: p.style || [], x: p.x || [], skip: !!p.skip, story: p.story || "" },
+    key: flat([r.n, r.name, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
 }
 async function openRec() {
   if (R) { drawRec(); return; }
@@ -319,8 +335,76 @@ function pick(box, set) {
 pick("cb", v => { fb = v; }); pick("cg", v => { fg = v; });
 $("q").addEventListener("input", () => { if (cur) closeRec(true); drawRec(); });
 $("q").addEventListener("keydown", ev => { if (ev.key === "Enter") ev.target.blur(); });
+// ---------- 취향으로 추천 ----------
+// 손님 설문과 같은 맛 정보(cocktails.json)로 점수를 매긴다. 누를 때마다 바로 다시 고른다.
+let mode = "find", moreOpen = false;
+const ASK = { lvl: "", sweet: "", taste: [], fruit: [], no: [], fav: "" };
+const QS = [
+  { k: "lvl", t: "얼마나 세게", o: [["술 없이", "논알콜"], ["술맛 거의 안 나게", "약하게"], ["살짝 기분 좋게", "적당히"], ["술맛 제대로", "세게"]] },
+  { k: "sweet", t: "단맛", o: [["달달", "달게"], ["적당히", "적당히"], ["단맛 적게", "덜 달게"]] },
+  { k: "taste", t: "맛", many: 1, o: [["상큼·새콤", "상큼"], ["쌉싸름", "쌉싸름"], ["크리미", "크리미"], ["커피·초코", "커피·초코"], ["톡 쏘는 탄산", "탄산"], ["짭짤·감칠맛", "짭짤"]] },
+  { k: "fruit", t: "향", many: 1, o: ["레몬·라임", "오렌지·자몽", "베리·체리·석류", "파인애플·코코넛", "복숭아", "사과", "멜론·바나나", "민트·허브·스파이스", "바닐라·견과"].map(x => [x, x]) },
+  { k: "no", t: "빼 주세요", many: 1, cls: "no", o: ["우유·크림", "탄산", "코코넛", "민트", "커피", "쓴맛", "짠맛·매운맛"].map(x => [x, x]) },
+  { k: "fav", t: "평소 좋아하는 칵테일", hint: "비슷한 맛을 찾아요", o: [["Mojito (", "모히또"], ["Gin & Tonic (", "진토닉"], ["Base Spirit Highball", "하이볼"], ["Kahlúa Milk", "깔루아밀크"], ["Long Island Iced Tea", "롱아일랜드"], ["Margarita (", "마가리타"], ["Old Fashioned (", "올드패션드"], ["Piña Colada (", "피냐콜라다"], ["Espresso Martini", "에스프레소마티니"], ["Negroni", "네그로니"]] }];
+const LV = { "술맛 거의 안 나게": 1, "살짝 기분 좋게": 2, "술맛 제대로": 3, "주문할 때 조절": 2 }, SW = { "단맛 적게": 0, "적당히": 1, "달달": 2 };
+const STRONGT = ["쌉싸름", "커피·초코", "짭짤·감칠맛"];
+const SHORT = Object.fromEntries(QS.flatMap(q => q.o.map(([v, t]) => [q.k + v, t])));
+function feat(r) { return new Set([...r.t.taste, ...r.t.fruit, ...r.base, ...r.t.style, "s:" + r.t.sweet, "l:" + r.t.lvl]); }
+function jac(a, b) { const A = feat(a), B = feat(b); let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (new Set([...A, ...B]).size || 1); }
+function rate(r, fav) {
+  const t = r.t; if (t.skip || !t.lvl) return null;
+  const noAlc = ASK.lvl === "술 없이";
+  if (ASK.lvl && noAlc !== (t.lvl === "술 없이")) return null;
+  for (const k of ASK.no) if (t.x.includes(k) || (k === "탄산" && t.taste.includes("톡 쏘는 탄산")) || (k === "쓴맛" && t.taste.includes("쌉싸름"))) return null;
+  let s = 0; const hit = [];
+  if (ASK.lvl && !noAlc) { const d = Math.abs(LV[ASK.lvl] - (LV[t.lvl] ?? 2)); s += d === 0 ? 3 : d === 1 ? 1 : -2; if (!d) hit.push(SHORT["lvl" + ASK.lvl]); }
+  if (ASK.sweet) { const d = Math.abs(SW[ASK.sweet] - SW[t.sweet]); s += d === 0 ? 2 : d === 1 ? .5 : -1.5; if (!d) hit.push(SHORT["sweet" + ASK.sweet]); }
+  ASK.taste.forEach(x => { if (t.taste.includes(x)) { s += 2; hit.push(SHORT["taste" + x]); } });
+  if (ASK.taste.length) t.taste.forEach(x => { if (STRONGT.includes(x) && !ASK.taste.includes(x)) s -= .6; });
+  ASK.fruit.forEach(x => { if (t.fruit.includes(x)) { s += 1.5; hit.push(x); } });
+  if (fav) { if (fav === r) return null; const j = jac(r, fav); s += 4 * j; if (j >= .45) hit.push(`${fav.ko} 느낌`); }
+  return { r, s, hit };
+}
+function asked() { return ASK.lvl || ASK.sweet || ASK.fav || ASK.taste.length || ASK.fruit.length || ASK.no.length; }
+function drawAsk() {
+  if (!$("ask")) {
+    const qh = q => `<div><h3>${q.t}${q.many ? ` <small>여러 개 가능</small>` : ""}${q.hint ? ` <small>${q.hint}</small>` : ""}</h3><div class="chips${q.cls ? " " + q.cls : ""}" data-k="${q.k}">${q.o.map(([v, t]) => `<button data-v="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div></div>`;
+    // 자주 묻는 세 가지(세기·단맛·맛)만 펼쳐 두고, 나머지는 접어서 결과가 화면 안에 보이게 한다
+    $("rec").innerHTML = `<div class="ask" id="ask">${QS.slice(0, 3).map(qh).join("")}
+      <details class="more"${moreOpen ? " open" : ""}><summary id="msum"></summary><div class="ask">${QS.slice(3).map(qh).join("")}</div></details>
+      <button class="btn text reset" id="reset">처음부터 다시</button></div><div id="res"></div>`;
+    $("ask").querySelector("details").addEventListener("toggle", ev => { moreOpen = ev.target.open; });
+    $("ask").addEventListener("click", ev => {
+      const b = ev.target.closest(".chips button"); if (!b) return;
+      const k = b.parentElement.dataset.k, v = b.dataset.v;
+      if (Array.isArray(ASK[k])) ASK[k] = ASK[k].includes(v) ? ASK[k].filter(x => x !== v) : [...ASK[k], v];
+      else ASK[k] = ASK[k] === v ? "" : v;   // 다시 누르면 풀린다
+      drawAsk();
+    });
+    $("reset").addEventListener("click", () => { Object.assign(ASK, { lvl: "", sweet: "", taste: [], fruit: [], no: [], fav: "" }); drawAsk(); window.scrollTo(0, 0); });
+  }
+  $("ask").querySelectorAll(".chips").forEach(c => { const cur = ASK[c.dataset.k]; c.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(Array.isArray(cur) ? cur.includes(b.dataset.v) : cur === b.dataset.v))); });
+  const nMore = ASK.fruit.length + ASK.no.length + (ASK.fav ? 1 : 0);
+  $("msum").textContent = `향·빼기·좋아하는 칵테일${nMore ? ` (${nMore}개 고름)` : " 더 고르기"}`;
+  if (!asked()) { $("res").innerHTML = `<div class="empty" style="margin-top:20px"><b>손님한테 물어보면서 눌러 보세요</b>하나만 눌러도 바로 골라 드려요. 다시 누르면 풀려요.</div>`; return; }
+  const fav = ASK.fav ? R.find(r => r.raw.startsWith(ASK.fav)) : null;
+  const out = R.map(r => rate(r, fav)).filter(Boolean).sort((a, b) => b.s - a.s || a.r.n - b.r.n).slice(0, 12);
+  $("res").innerHTML = out.length ? `<p class="cnt">잘 맞는 순서예요</p><div class="rl">${out.map(({ r, hit }) =>
+    `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`).join("")}</div>`
+    : `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`;
+  $("res").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
+}
+$("mode").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b || b.dataset.m === mode) return;
+  mode = b.dataset.m; $("fw").hidden = mode !== "find";
+  $("mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.m === mode)));
+  if (cur) closeRec(true);
+  $("rec").innerHTML = ""; drawRec(); window.scrollTo(0, 0);
+});
+
 function drawRec() {
   if (!R) return;
+  if (mode === "ask") { drawAsk(); return; }
   const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(flat);
   const hit = R.filter(r => (!fb || r.base.includes(fb)) && (!fg || r.glass === fg) && words.every(w => r.key.includes(w)));
   // 이름에 맞는 잔을 먼저, 재료·만드는 법에서만 걸린 잔은 아래에 따로 묶고 걸린 글자를 보여 준다
