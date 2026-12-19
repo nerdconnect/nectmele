@@ -57,12 +57,42 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .err { box-shadow: inset 0 0 0 1.5px var(--late); border-radius: 14px; padding: 12px 16px; font-size: 15px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100% - 32px); background: var(--fg); color: #0A0D0D; font-weight: 700; border-radius: 18px; padding: 14px 20px; transition: opacity .2s; opacity: 0; visibility: hidden; } .toast.show { opacity: 1; visibility: visible; } .toast.bad { background: var(--late); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 레시피 찾기: 바 안에서 휴대폰으로 빨리 찾고, 큰 글씨로 한 화면에 본다 */
+.tabs { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 1fr 1fr; }
+.tabs button { min-height: 48px; border: 0; background: transparent; color: var(--mute); font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tabs button[aria-pressed="true"] { color: var(--fg); box-shadow: inset 0 -3px 0 var(--nm); }
+.tabs .pc { min-width: 22px; height: 22px; border-radius: 11px; padding: 0 6px; background: var(--late); color: #1A0805; font-size: 13px; line-height: 22px; } .tabs .pc:empty { display: none; }
+.find { max-width: 1080px; margin: 0 auto; padding: 4px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 10px; }
+.find input { width: 100%; min-height: 52px; font-size: 17px; padding: 0 16px; border: 1.5px solid rgba(243,246,245,.45); border-radius: 14px; background: var(--card); color: var(--fg); }
+.find input::placeholder { color: var(--mute); }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: var(--card); color: #CBD6D5; font-size: 15px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--nm); color: var(--on-nm); font-weight: 700; }
+.cnt { margin: 18px 0 6px; font-size: 14px; color: var(--mute); }
+.rl { display: grid; }
+.ri { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 72px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
+.ri img, .rd img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--card); }
+.ri b { display: block; font-size: 18px; line-height: 1.3; } .ri small { display: block; font-family: var(--name); font-size: 16px; color: var(--mute); line-height: 1.2; overflow-wrap: anywhere; }
+.ri .g { font-size: 14px; color: var(--mute); text-align: right; max-width: 6.5em; }
+.rd { padding-top: 20px; max-width: 680px; }
+.rd .hd { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin: 12px 0 20px; } .rd .hd img { width: 96px; height: 96px; border-radius: 18px; }
+.rd h1 { margin: 0; font-size: clamp(28px, 7.5vw, 38px); } .rd .en { font-family: var(--name); font-size: 20px; color: var(--mute); line-height: 1.2; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; } .meta span { padding: 6px 12px; border-radius: 16px; background: var(--card); font-size: 15px; } .meta .hot { color: var(--warn); }
+.rd h2 { margin: 24px 0 10px; font-size: 16px; color: var(--mute); }
+.ings { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; } .ings li { padding: 8px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-size: 17px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 4px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 19px; line-height: 1.5; }
+.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--card); color: var(--mute); font-size: 14px; font-weight: 700; display: grid; place-items: center; margin-top: 2px; }
+.amt { color: var(--nm); font-weight: 800; white-space: nowrap; }
+.gar { font-size: 17px; margin: 0; }
 @media (min-width: 520px) { .acts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .card { padding: 24px; } }
 @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; } }
 @media (prefers-reduced-motion: reduce) { .card.new { animation: none; box-shadow: inset 0 0 0 3px var(--nm); } .toast, .btn { transition: none; } }
 </style></head><body>
-<header class="top"><div><img src="nm-emblem.png" alt="넥트멜레"><div class="conn" id="conn" hidden></div><button class="btn small snd" id="snd" hidden></button></div></header>
-<div class="wrap"><main id="app"></main></div>
+<header class="top"><div><img src="nm-emblem.png" alt="넥트멜레"><div class="conn" id="conn" hidden></div><button class="btn small snd" id="snd" hidden></button></div>
+<nav class="tabs" id="tabs" hidden><button data-v="ord" aria-pressed="true">주문 <span class="pc" id="pc"></span></button><button data-v="rec" aria-pressed="false">레시피 찾기</button></nav>
+<section class="find" id="find" hidden><input id="q" type="search" placeholder="이름, 재료, 번호로 찾기 (예: 피냐, 깔루아)" aria-label="레시피 찾기" autocomplete="off" enterkeyhint="search"><div class="chips" id="cb" aria-label="베이스 술"></div><div class="chips" id="cg" aria-label="잔"></div></section></header>
+<div class="wrap"><main id="app"></main><main id="rec" hidden></main></div>
 <div class="toast" id="toast" role="status"></div><div class="sr" id="live" aria-live="assertive"></div>
 <script>
 const SB = "https://uitmbiolzywpalifwxfs.supabase.co", SBK = "sb_publishable_VDs5z3a_4Yfh1NT7uK7wUg_Ztbki5fZ", COLOR = {"lvl": {"술 없이": "#BFE3DA", "술맛 거의 안 나게": "#F1D9A0", "살짝 기분 좋게": "#E2A24E", "술맛 제대로": "#8A4A1F"}, "drink": {"소주": "#D9E7EA", "맥주": "#E6B642", "와인": "#86283A", "위스키": "#A8642A", "칵테일을 꽤 마셔 봤어요": "#45C2C6", "술은 잘 몰라요": "#C9D2C3"}, "fav": {"모히또": "#9CCB6B", "진토닉": "#BFE0DA", "하이볼": "#E9C46A", "깔루아밀크": "#C8A27C", "롱아일랜드 아이스티": "#B5652E", "마가리타": "#E3DD8C", "올드패션드": "#9C5318", "피냐콜라다": "#F1E1B5", "에스프레소마티니": "#4A3022", "네그로니": "#B3262E"}, "style": {"짧고 진하게 음미": "#7C2E2E", "얼음 위에서 천천히": "#A0703A", "길고 시원하게": "#7FC4D6", "부드럽고 크리미하게": "#EADBC2", "따뜻하게": "#C0702F", "한입에": "#2D4A40"}, "sweet": {"달달": "#E58FA0", "적당히": "#E9C98B", "단맛 적게": "#C7D3CF"}, "taste": {"상큼·새콤": "#D7E36A", "쌉싸름": "#B23A2E", "크리미": "#EFE3CC", "커피·초코": "#5A3A26", "톡 쏘는 탄산": "#A9DCEB", "짭짤·감칠맛": "#C4472F"}, "fruit": {"오렌지·자몽": "#F0973B", "파인애플·코코넛": "#F5D66B", "베리·체리·석류": "#B0243F", "복숭아": "#F6B48F", "사과": "#A6C84B", "멜론·바나나": "#B9DE7A", "민트·허브·스파이스": "#4E9A6B", "바닐라·견과": "#D9B98A", "레몬·라임": "#E4E86A"}, "no": {"우유·크림": "#E7E2D8", "커피": "#6B4A33", "코코넛": "#EFE6D3", "민트": "#6FB08A", "탄산": "#B7DCE6", "쓴맛": "#9E3B33", "짠맛·매운맛": "#C9553A"}, "era": {"1880년대 뉴욕": "#7A5A2B", "1920년대 파리": "#3B3247", "1950년대 하와이": "#E07B39", "1980년대 디스코": "#D14B9A", "1990년대 뉴욕": "#C3415B", "2020년대 서울": "#45C2C6"}, "signal": {"혼자 깊어지고 싶은 밤": "#1E3B4A", "누군가와 통하고 싶은 밤": "#1F8F94", "오늘의 작은 승리를 자축하는 밤": "#C9A227"}};
@@ -100,6 +130,7 @@ function conn(t, bad) { const el = $("conn"); el.hidden = false; el.textContent 
 
 function showLogin(msg) {
   run++; clearTimeout(pollT); sig = ""; $("conn").hidden = true; $("snd").hidden = true;
+  $("tabs").hidden = true; setView("ord"); R = null;
   app.innerHTML = `<form class="login" id="form"><h1>Connector 로그인</h1><p>소셜 스튜디오 앱에서 쓰는 이메일이랑 비밀번호예요. 한 번만 로그인하면 이 기기에서는 안 풀려요.</p>
     ${msg ? `<div class="err" role="alert">${esc(msg)}</div>` : ""}
     <label>이메일<input id="em" type="email" autocomplete="username" required></label>
@@ -165,7 +196,7 @@ function render(force) {
   const pend = rows.filter(r => r.status === "pending").reverse(), done = rows.filter(r => r.status !== "pending"); // 오래 기다린 손님부터
   const s = JSON.stringify([rows.map(r => r.id + r.status), !!audio]);
   if (!force && s === sig) { agoPaint(); return; }   // 바뀐 게 없으면 다시 그리지 않는다(누르는 중에 버튼이 바뀌지 않게)
-  sig = s;
+  sig = s; $("pc").textContent = pend.length || "";
   const b = $("snd"); b.hidden = false; b.className = "btn small snd" + (audio ? " on" : ""); b.innerHTML = BELL + (audio ? "소리 켜짐" : "소리 켜기"); b.disabled = !!audio;
   app.innerHTML = `<div class="cols"><section>
       ${audio ? "" : `<div class="arm"><div><b>알림 소리가 꺼져 있어요</b><p>한 번 눌러 두면 새 주문이 올 때 소리가 나요. 화면도 안 꺼지게 해 둘게요.</p></div><button class="btn" id="arm">알림 소리 켜기</button></div>`}
@@ -206,6 +237,7 @@ async function load() {
   rows = got;
   if (fresh.length && !first) {
     beep(); $("live").textContent = `새 주문 ${fresh.length}건 들어왔어요.`;
+    if (view === "rec") toast(`새 주문 ${fresh.length}건 들어왔어요. 위 '주문'을 눌러 주세요.`);
     document.title = `새 주문 ${fresh.length}건`; clearTimeout(titleT); titleT = setTimeout(() => { document.title = "넥트멜레 주문 확인"; }, 8000);
   }
   first = false; conn("연결됨");
@@ -223,6 +255,97 @@ async function tick() {
   }
   if (my === run) pollT = setTimeout(tick, 4000);
 }
-function start() { run++; first = true; sig = ""; rows = []; seen = new Set(); app.innerHTML = `<p style="color:var(--mute);padding-top:28px">주문을 불러오고 있어요.</p>`; tick(); }
+function start() { $("tabs").hidden = false; run++; first = true; sig = ""; rows = []; seen = new Set(); app.innerHTML = `<p style="color:var(--mute);padding-top:28px">주문을 불러오고 있어요.</p>`; tick(); }
+// ---------- 레시피 찾기 ----------
+// 레시피는 Supabase nm_recipes(관리자만 읽기)에서, 베이스 술·그림 번호는 공개 cocktails.json에서 가져온다.
+// 주문 확인은 뒤에서 계속 돌아가서, 레시피를 보는 중에도 새 주문 소리가 난다.
+let view = "ord", R = null, loadingR = false, fb = "", fg = "", cur = null, listY = 0;
+const BASES = ["진", "럼", "보드카", "데킬라", "위스키", "브랜디", "와인", "리큐르", "없음"];
+const BLBL = { "없음": "논알콜" };
+const flat = s => String(s || "").toLowerCase().replace(/\s+/g, "");
+const AMT = /(\d+(?:[.~\/]\d+)?\s*(?:ml|g|oz|tsp|대시|dash|방울|개|조각|꼬집|장|스푼|바스푼|잔|cl|초|회)(?![a-z]))/gi;
+const amt = s => esc(s).replace(AMT, '<span class="amt">$1</span>');
+function setView(v) {
+  view = v;
+  app.hidden = v !== "ord"; $("rec").hidden = v !== "rec"; $("find").hidden = v !== "rec";
+  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  if (v === "rec") openRec();
+  window.scrollTo(0, 0);
+}
+$("tabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b && b.dataset.v !== view) { if (cur) closeRec(true); setView(b.dataset.v); } });
+function prep(r, pub) {
+  const [en, ko] = names(r.name), p = pub.get(r.n) || {};
+  const gs = String(r.glass || ""), gm = gs.match(/\((.*?)\)/);
+  // 버튼에는 잔 이름만 ('하이볼잔 / 얼음가득' → 하이볼잔). 덧붙인 설명은 레시피 화면에서 그대로 보여 준다
+  const glass = (gm ? gm[1] : gs).split(/\s[\/=-]\s/)[0].replace(/\s*\d+\s*ml/i, "").trim();
+  const ing = String(r.ing || "").split(/\n/).map(s => s.trim()).filter(Boolean);
+  // 엑셀에 적은 한 줄이 한 단계. 줄 안의 화살표는 그대로 둔다
+  const steps = String(r.method || "").split(/\n/).map(s => s.replace(/^\s*→\s*/, "").replace(/\s*→\s*/g, " → ").trim()).filter(Boolean);
+  const base = Array.isArray(p.base) ? p.base : [];
+  return { n: r.n, en, ko: ko || en, glass, glassFull: gs, ing, steps, gar: r.garnish || "", hot: r.hot, base, abv: p.abv,
+    key: flat([r.n, en, ko, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
+}
+async function openRec() {
+  if (R) { drawRec(); return; }
+  if (loadingR) return; loadingR = true;
+  $("rec").innerHTML = `<p style="color:var(--mute);padding-top:28px">레시피를 불러오고 있어요.</p>`;
+  try {
+    const [rs, pub] = await Promise.all([
+      api("nm_recipes?select=n,name,glass,ing,method,garnish,hot&order=n"),
+      fetch("cocktails.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => [])]);
+    const pm = new Map(pub.map(c => [c.n, c]));
+    R = rs.map(r => prep(r, pm));
+    chips(); drawRec();
+  } catch (e) {
+    if (e.login) { showLogin(NEEDLOGIN); return; }
+    $("rec").innerHTML = `<div class="empty" style="margin-top:28px"><b>레시피를 못 불러왔어요</b>인터넷을 확인하고 다시 눌러 주세요.<br><button class="btn small" id="rr" style="margin-top:14px">다시 불러오기</button></div>`;
+    $("rr").addEventListener("click", openRec);
+  } finally { loadingR = false; }
+}
+function chips() {
+  const bs = BASES.filter(b => R.some(r => r.base.includes(b)));
+  const cnt = {}; R.forEach(r => { cnt[r.glass] = (cnt[r.glass] || 0) + 1; });
+  const gs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  const btn = (v, t, on) => `<button data-v="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+  $("cb").innerHTML = btn("", "술 전체", !fb) + bs.map(b => btn(b, BLBL[b] || b, fb === b)).join("");
+  $("cg").innerHTML = btn("", "잔 전체", !fg) + gs.map(g => btn(g, g, fg === g)).join("");
+}
+function pick(box, set) {
+  $(box).addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; set(b.dataset.v); chips(); if (cur) closeRec(true); drawRec(); });
+}
+pick("cb", v => { fb = v; }); pick("cg", v => { fg = v; });
+$("q").addEventListener("input", () => { if (cur) closeRec(true); drawRec(); });
+$("q").addEventListener("keydown", ev => { if (ev.key === "Enter") ev.target.blur(); });
+function drawRec() {
+  if (!R) return;
+  const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(flat);
+  const hit = R.filter(r => (!fb || r.base.includes(fb)) && (!fg || r.glass === fg) && words.every(w => r.key.includes(w)));
+  $("rec").innerHTML = `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
+    <div class="rl">${hit.map(r => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}</span></button>`).join("")
+      || `<div class="empty"><b>맞는 레시피가 없어요</b>글자를 줄이거나 위 버튼을 '전체'로 바꿔 보세요.</div>`}</div>`;
+  $("rec").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
+}
+function showRec(n) {
+  const r = R.find(x => x.n === n); if (!r) return;
+  listY = window.scrollY; cur = n; $("find").hidden = true;
+  history.pushState({ rec: n }, "");   // 휴대폰 '뒤로'를 누르면 목록으로 돌아간다
+  $("rec").innerHTML = `<article class="rd">
+    <button class="btn text" id="back">← 목록으로</button>
+    <div class="hd"><img src="img/${r.n}.webp" alt="" width="96" height="96"><div><h1>${esc(r.ko)}</h1>${r.ko !== r.en ? `<div class="en">${esc(r.en)}</div>` : ""}</div></div>
+    <div class="meta"><span>${esc(r.glassFull)}</span>${r.abv != null ? `<span>약 ${esc(r.abv)}%</span>` : ""}${r.hot ? `<span class="hot">따뜻하게</span>` : ""}<span>No.${r.n}</span></div>
+    <h2>재료</h2><ul class="ings">${r.ing.map(s => `<li>${amt(s)}</li>`).join("")}</ul>
+    <h2>만드는 순서</h2><ol class="steps">${r.steps.map(s => `<li><span>${amt(s)}</span></li>`).join("")}</ol>
+    ${r.gar ? `<h2>장식·부재료</h2><p class="gar">${esc(r.gar)}</p>` : ""}</article>`;
+  $("back").addEventListener("click", () => history.back());
+  window.scrollTo(0, 0);
+}
+function closeRec(silent) {
+  if (!cur) return;
+  cur = null; if (view === "rec") $("find").hidden = false;
+  if (silent) { history.replaceState(null, ""); return; }
+  drawRec(); window.scrollTo(0, listY);
+}
+window.addEventListener("popstate", () => { if (cur) closeRec(); });
+
 rt ? start() : showLogin("");
 </script></body></html>
