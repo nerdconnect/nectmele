@@ -88,6 +88,7 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .ri { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 72px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
 .ri img, .rd img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--card); }
 .ri b { display: block; font-size: 18px; line-height: 1.3; } .ri small { display: block; font-family: var(--name); font-size: 16px; color: var(--mute); line-height: 1.2; overflow-wrap: anywhere; }
+.ri small.q { font-family: var(--sans); font-size: 15px; color: #E4ECEB; line-height: 1.4; margin-top: 3px; }
 .ri small.why { font-family: var(--sans); font-size: 14px; color: var(--warn); line-height: 1.35; margin-top: 2px; }
 .cnt + .rl + .cnt { margin-top: 28px; }
 .ri .g { font-size: 14px; color: var(--mute); text-align: right; max-width: 6.5em; }
@@ -291,6 +292,27 @@ function setView(v) {
   window.scrollTo(0, 0);
 }
 $("tabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b && b.dataset.v !== view) { if (cur) closeRec(true); setView(b.dataset.v); } });
+// 목록에서 바로 보는 한 줄 레시피: '흔들기 · 진 45 · 라임즙 20 · 설탕시럽 15' (ml는 생략, 대쉬·g·장은 붙인다)
+const LEAD = /^(?:천천히|맨 위에|위에|차가운|잔에|머그에|방법으로|또는|대신|둔|\+)\s*/;
+function quick(method) {
+  // '피치트리, 말리부, … 각 15ml'처럼 여러 줄에 걸친 '각'은 한 덩어리로 묶는다
+  const m = String(method || "").replace(/([^→\n]*?(?:,\s*\n?\s*[^,→\n]+)+)\s*각\s*(\d+)\s*ml/g,
+    (x, names, n) => names.split(/,\s*/).map(t => t.trim()).filter(Boolean).join("·") + ` 각 ${n}ml`);
+  const out = [];
+  for (const seg of m.split(/→|,|\+|\n/)) {
+    const g = seg.trim().match(/^(.*?)\s*(\d+(?:\.\d+)?(?:\s*~\s*\d+)?)\s*(ml|대쉬|g|장|방울|바스푼)/);
+    if (!g) continue;
+    let name = g[1].replace(/\s*\(또는\s*([^)]+)\)/, "/$1").replace(/[()]/g, " ").trim();
+    while (LEAD.test(name)) name = name.replace(LEAD, "");
+    if (!name || /컵|얼음/.test(name)) continue;
+    const w = name.split(/\s+/); if (w.length > 2 && !/ 각$/.test(name)) name = w.slice(-2).join(" ");
+    while (LEAD.test(name)) name = name.replace(LEAD, "");
+    out.push(`${name} ${g[2].replace(/\s/g, "")}${g[3] === "ml" ? "" : g[3]}`);
+  }
+  if (!out.length) return "";
+  const how = /블렌더/.test(m) ? "갈기" : /쉐이킹|흔들/.test(m) ? "흔들기" : /믹싱글라스|저어|회 젓/.test(m) ? "젓기" : "붓기";
+  return [how, ...out].join(" · ");
+}
 function prep(r, pub) {
   // 'Mood Mujae (무드무제)· Non-Alcoholic Highball (…)'처럼 이름이 둘이면 앞의 것만 쓴다
   const [en, ko] = names(String(r.name || "").split(/·\s/)[0]), p = pub.get(r.n) || {};
@@ -302,7 +324,7 @@ function prep(r, pub) {
   const steps = String(r.method || "").split(/\n/).map(s => s.replace(/^\s*→\s*/, "").replace(/\s*→\s*/g, " → ").trim()).filter(Boolean);
   const base = Array.isArray(p.base) ? p.base : [];
   return { n: r.n, en, ko: ko || en, glass, glassFull: gs, ing, steps, gar: r.garnish || "", hot: r.hot, base, abv: p.abv,
-    nk: flat([r.n, en, ko].join(" ")), raw: String(r.name || ""),
+    nk: flat([r.n, en, ko].join(" ")), raw: String(r.name || ""), quick: quick(r.method),
     t: { lvl: p.lvl, sweet: p.sweet, taste: p.taste || [], fruit: p.fruit || [], style: p.style || [], x: p.x || [], skip: !!p.skip, story: p.story || "" },
     key: flat([r.n, r.name, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
 }
@@ -394,7 +416,7 @@ function drawAsk() {
   // 고른 조건(세기·단맛·맛 하나하나·향 하나하나·좋아하는 칵테일)에 전부 맞으면 '딱 맞아요'로 개수 제한 없이 다 보여 준다
   const need = (ASK.lvl && ASK.lvl !== "술 없이" ? 1 : 0) + (ASK.sweet ? 1 : 0) + ASK.taste.length + ASK.fruit.length + (fav ? 1 : 0);
   const full = out.filter(o => o.hit.length >= need), near = out.filter(o => o.hit.length < need);
-  const row = ({ r, hit }) => `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
+  const row = ({ r, hit }) => `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.quick ? `<small class="q">${esc(r.quick)}</small>` : ""}${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
   $("res").innerHTML = !out.length ? `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`
     : (full.length ? `<p class="cnt">딱 맞아요 ${full.length}개</p><div class="rl">${full.map(row).join("")}</div>` : `<p class="cnt">고른 조건에 전부 맞는 건 없어요. 가까운 순서예요.</p>`)
     + (near.length ? `${full.length ? `<p class="cnt">조금 다르지만 가까워요</p>` : ""}<div class="rl">${near.slice(0, nearN).map(row).join("")}</div>`
@@ -421,7 +443,7 @@ function drawRec() {
   const byName = words.length ? hit.filter(r => words.every(w => r.nk.includes(w))) : hit;
   const byText = words.length ? hit.filter(r => !byName.includes(r)) : [];
   const why = r => { const w = words.find(w => !r.nk.includes(w)); return [...r.ing, ...r.steps, r.gar, r.glassFull].find(s => flat(s).includes(w)) || ""; };
-  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
+  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en && !r.quick ? `<small>${esc(r.en)}</small>` : ""}${r.quick ? `<small class="q">${esc(r.quick)}</small>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
   $("rec").innerHTML = `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
     <div class="rl">${byName.map(r => item(r)).join("")}</div>
     ${byText.length ? `<p class="cnt">재료·만드는 법에 들어 있어요 ${byText.length}개</p><div class="rl">${byText.map(r => item(r, why(r))).join("")}</div>` : ""}
