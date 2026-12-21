@@ -88,9 +88,15 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 .ri { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 72px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
 .ri img, .rd img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--card); }
 .ri b { display: block; font-size: 18px; line-height: 1.3; } .ri small { display: block; font-family: var(--name); font-size: 16px; color: var(--mute); line-height: 1.2; overflow-wrap: anywhere; }
-.ri small.q { font-family: var(--sans); font-size: 15px; color: #E4ECEB; line-height: 1.4; margin-top: 3px; }
 .ri small.why { font-family: var(--sans); font-size: 14px; color: var(--warn); line-height: 1.35; margin-top: 2px; }
 .cnt + .rl + .cnt { margin-top: 28px; }
+.it.on { background: var(--card); border-radius: 16px; margin: 6px -10px; padding: 0 10px; }
+.it.on > .ri { border-bottom: 0; }
+.ex { padding: 0 2px 14px; } .ex .meta { margin: 2px 0 12px; } .ex .ings { margin-bottom: 8px; } .ex .ings li { font-size: 16px; padding: 6px 12px; }
+.ex .steps li { font-size: 18px; } .ex .gar { margin-top: 10px; font-size: 16px; } .ex .gar b { color: var(--mute); font-weight: 600; margin-right: 6px; } .ex .lore { font-size: 15px; margin-top: 10px; }
+.ex .fold { margin-top: 6px; }
+.ob { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--fg); color: #0A0D0D; font-size: 15px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+.ob[hidden] { display: none; } .ob button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0A0D0D; color: var(--fg); font-size: 15px; font-weight: 700; cursor: pointer; }
 .ri .g { font-size: 14px; color: var(--mute); text-align: right; max-width: 6.5em; }
 .ri .abv { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; } .ri .abv.strong { color: var(--warn); }
 .rd { padding-top: 20px; max-width: 680px; }
@@ -112,6 +118,7 @@ details { margin-top: 4px; } summary { cursor: pointer; min-height: 44px; displa
 <nav class="tabs" id="tabs" hidden><button data-v="ord" aria-pressed="true">주문 <span class="pc" id="pc"></span></button><button data-v="rec" aria-pressed="false">레시피 찾기</button></nav>
 <section class="find" id="find" hidden><div class="seg" id="mode"><button data-m="find" aria-pressed="true">이름·재료로 찾기</button><button data-m="ask" aria-pressed="false">취향으로 추천</button></div><div class="fw" id="fw"><input id="q" type="search" placeholder="이름, 재료, 번호로 찾기 (예: 피냐, 깔루아)" aria-label="레시피 찾기" autocomplete="off" enterkeyhint="search"><div class="chips" id="cb" aria-label="베이스 술"></div><div class="chips" id="cg" aria-label="잔"></div></div></section></header>
 <div class="wrap"><main id="app"></main><main id="rec" hidden></main></div>
+<div class="ob" id="ob" hidden><span></span><button type="button" id="obx">모두 접기</button></div>
 <div class="toast" id="toast" role="status"></div><div class="sr" id="live" aria-live="assertive"></div>
 <script>
 const SB = "https://uitmbiolzywpalifwxfs.supabase.co", SBK = "sb_publishable_VDs5z3a_4Yfh1NT7uK7wUg_Ztbki5fZ", COLOR = {"lvl": {"술 없이": "#BFE3DA", "술맛 거의 안 나게": "#F1D9A0", "살짝 기분 좋게": "#E2A24E", "술맛 제대로": "#8A4A1F"}, "drink": {"소주": "#D9E7EA", "맥주": "#E6B642", "와인": "#86283A", "위스키": "#A8642A", "칵테일을 꽤 마셔 봤어요": "#45C2C6", "술은 잘 몰라요": "#C9D2C3"}, "fav": {"모히또": "#9CCB6B", "진토닉": "#BFE0DA", "하이볼": "#E9C46A", "깔루아밀크": "#C8A27C", "롱아일랜드 아이스티": "#B5652E", "마가리타": "#E3DD8C", "올드패션드": "#9C5318", "피냐콜라다": "#F1E1B5", "에스프레소마티니": "#4A3022", "네그로니": "#B3262E"}, "style": {"짧고 진하게 음미": "#7C2E2E", "얼음 위에서 천천히": "#A0703A", "길고 시원하게": "#7FC4D6", "부드럽고 크리미하게": "#EADBC2", "따뜻하게": "#C0702F", "한입에": "#2D4A40"}, "sweet": {"달달": "#E58FA0", "적당히": "#E9C98B", "단맛 적게": "#C7D3CF"}, "taste": {"상큼·새콤": "#D7E36A", "쌉싸름": "#B23A2E", "크리미": "#EFE3CC", "커피·초코": "#5A3A26", "톡 쏘는 탄산": "#A9DCEB", "짭짤·감칠맛": "#C4472F"}, "fruit": {"오렌지·자몽": "#F0973B", "파인애플·코코넛": "#F5D66B", "베리·체리·석류": "#B0243F", "복숭아": "#F6B48F", "사과": "#A6C84B", "멜론·바나나": "#B9DE7A", "민트·허브·스파이스": "#4E9A6B", "바닐라·견과": "#D9B98A", "레몬·라임": "#E4E86A"}, "no": {"우유·크림": "#E7E2D8", "커피": "#6B4A33", "코코넛": "#EFE6D3", "민트": "#6FB08A", "탄산": "#B7DCE6", "쓴맛": "#9E3B33", "짠맛·매운맛": "#C9553A"}, "era": {"1880년대 뉴욕": "#7A5A2B", "1920년대 파리": "#3B3247", "1950년대 하와이": "#E07B39", "1980년대 디스코": "#D14B9A", "1990년대 뉴욕": "#C3415B", "2020년대 서울": "#45C2C6"}, "signal": {"혼자 깊어지고 싶은 밤": "#1E3B4A", "누군가와 통하고 싶은 밤": "#1F8F94", "오늘의 작은 승리를 자축하는 밤": "#C9A227"}};
@@ -289,30 +296,10 @@ function setView(v) {
   app.hidden = v !== "ord"; $("rec").hidden = v !== "rec"; $("find").hidden = v !== "rec";
   $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   if (v === "rec") openRec();
+  obar();
   window.scrollTo(0, 0);
 }
 $("tabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b && b.dataset.v !== view) { if (cur) closeRec(true); setView(b.dataset.v); } });
-// 목록에서 바로 보는 한 줄 레시피: '흔들기 · 진 45 · 라임즙 20 · 설탕시럽 15' (ml는 생략, 대쉬·g·장은 붙인다)
-const LEAD = /^(?:천천히|맨 위에|위에|차가운|잔에|머그에|방법으로|또는|대신|둔|\+)\s*/;
-function quick(method) {
-  // '피치트리, 말리부, … 각 15ml'처럼 여러 줄에 걸친 '각'은 한 덩어리로 묶는다
-  const m = String(method || "").replace(/([^→\n]*?(?:,\s*\n?\s*[^,→\n]+)+)\s*각\s*(\d+)\s*ml/g,
-    (x, names, n) => names.split(/,\s*/).map(t => t.trim()).filter(Boolean).join("·") + ` 각 ${n}ml`);
-  const out = [];
-  for (const seg of m.split(/→|,|\+|\n/)) {
-    const g = seg.trim().match(/^(.*?)\s*(\d+(?:\.\d+)?(?:\s*~\s*\d+)?)\s*(ml|대쉬|g|장|방울|바스푼)/);
-    if (!g) continue;
-    let name = g[1].replace(/\s*\(또는\s*([^)]+)\)/, "/$1").replace(/[()]/g, " ").trim();
-    while (LEAD.test(name)) name = name.replace(LEAD, "");
-    if (!name || /컵|얼음/.test(name)) continue;
-    const w = name.split(/\s+/); if (w.length > 2 && !/ 각$/.test(name)) name = w.slice(-2).join(" ");
-    while (LEAD.test(name)) name = name.replace(LEAD, "");
-    out.push(`${name} ${g[2].replace(/\s/g, "")}${g[3] === "ml" ? "" : g[3]}`);
-  }
-  if (!out.length) return "";
-  const how = /블렌더/.test(m) ? "갈기" : /쉐이킹|흔들/.test(m) ? "흔들기" : /믹싱글라스|저어|회 젓/.test(m) ? "젓기" : "붓기";
-  return [how, ...out].join(" · ");
-}
 function prep(r, pub) {
   // 'Mood Mujae (무드무제)· Non-Alcoholic Highball (…)'처럼 이름이 둘이면 앞의 것만 쓴다
   const [en, ko] = names(String(r.name || "").split(/·\s/)[0]), p = pub.get(r.n) || {};
@@ -324,7 +311,7 @@ function prep(r, pub) {
   const steps = String(r.method || "").split(/\n/).map(s => s.replace(/^\s*→\s*/, "").replace(/\s*→\s*/g, " → ").trim()).filter(Boolean);
   const base = Array.isArray(p.base) ? p.base : [];
   return { n: r.n, en, ko: ko || en, glass, glassFull: gs, ing, steps, gar: r.garnish || "", hot: r.hot, base, abv: p.abv,
-    nk: flat([r.n, en, ko].join(" ")), raw: String(r.name || ""), quick: quick(r.method),
+    nk: flat([r.n, en, ko].join(" ")), raw: String(r.name || ""),
     t: { lvl: p.lvl, sweet: p.sweet, taste: p.taste || [], fruit: p.fruit || [], style: p.style || [], x: p.x || [], skip: !!p.skip, story: p.story || "" },
     key: flat([r.n, r.name, gs, r.ing, r.method, r.garnish, base.join(" ")].join(" ")) };
 }
@@ -416,12 +403,13 @@ function drawAsk() {
   // 고른 조건(세기·단맛·맛 하나하나·향 하나하나·좋아하는 칵테일)에 전부 맞으면 '딱 맞아요'로 개수 제한 없이 다 보여 준다
   const need = (ASK.lvl && ASK.lvl !== "술 없이" ? 1 : 0) + (ASK.sweet ? 1 : 0) + ASK.taste.length + ASK.fruit.length + (fav ? 1 : 0);
   const full = out.filter(o => o.hit.length >= need), near = out.filter(o => o.hit.length < need);
-  const row = ({ r, hit }) => `<button class="ri big" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.quick ? `<small class="q">${esc(r.quick)}</small>` : ""}${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
-  $("res").innerHTML = !out.length ? `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`
+  const row = ({ r, hit }) => fold(r, `<img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${r.t.story ? `<span class="story">${esc(r.t.story)}</span>` : ""}${hit.length ? `<span class="tags">${hit.map(h => `<span>${esc(h)}</span>`).join("")}</span>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span>`, " big");
+  const shown = [...full, ...near.slice(0, nearN)].map(o => o.r), pin = R.filter(r => OPEN.has(r.n) && !shown.includes(r));
+  $("res").innerHTML = pinned(pin) + (!out.length ? `<div class="empty" style="margin-top:20px"><b>조건에 맞는 게 없어요</b>'빼 주세요'를 하나 풀어 보세요.</div>`
     : (full.length ? `<p class="cnt">딱 맞아요 ${full.length}개</p><div class="rl">${full.map(row).join("")}</div>` : `<p class="cnt">고른 조건에 전부 맞는 건 없어요. 가까운 순서예요.</p>`)
     + (near.length ? `${full.length ? `<p class="cnt">조금 다르지만 가까워요</p>` : ""}<div class="rl">${near.slice(0, nearN).map(row).join("")}</div>`
-      + (near.length > nearN ? `<button class="btn line small" id="more" style="margin-top:16px">더 보기 (${near.length - nearN}개 남음)</button>` : "") : "");
-  $("res").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
+      + (near.length > nearN ? `<button class="btn line small" id="more" style="margin-top:16px">더 보기 (${near.length - nearN}개 남음)</button>` : "") : ""));
+  obar();
   const mb = $("more"); if (mb) mb.addEventListener("click", () => { const y = window.scrollY; nearN += 20; drawAsk(); window.scrollTo(0, y); });
 }
 $("mode").addEventListener("click", ev => {
@@ -433,6 +421,35 @@ $("mode").addEventListener("click", ev => {
 });
 
 // 목록에 도수: 0은 논알콜, 모르면 안 쓴다. 18% 넘으면 눈에 띄게
+// 레시피는 페이지를 바꾸지 않고 누른 줄 바로 밑에 펼친다. 여러 잔을 한꺼번에 펼쳐 둘 수 있다
+const OPEN = new Set();
+const exBody = r => `<div class="ex">
+  <div class="meta"><span>${esc(r.glassFull)}</span>${r.abv != null ? (r.abv === 0 ? `<span>논알콜</span>` : `<span>약 ${esc(r.abv)}%</span>`) : ""}${r.hot ? `<span class="hot">따뜻하게</span>` : ""}</div>
+  <ul class="ings">${r.ing.map(s => `<li>${amt(s)}</li>`).join("")}</ul>
+  <ol class="steps">${r.steps.map(s => `<li><span>${amt(s)}</span></li>`).join("")}</ol>
+  ${r.gar ? `<p class="gar"><b>장식</b> ${esc(r.gar)}</p>` : ""}${r.t.story ? `<p class="lore">${esc(r.t.story)}</p>` : ""}
+  <button class="btn text fold" type="button" data-n="${r.n}">접기</button></div>`;
+const fold = (r, inner, cls = "") => { const on = OPEN.has(r.n);
+  return `<div class="it${on ? " on" : ""}"><button class="ri${cls}" data-n="${r.n}" aria-expanded="${on}">${inner}</button>${on ? exBody(r) : ""}</div>`; };
+// 다른 이름으로 찾아도 펼쳐 둔 잔은 맨 위에 남겨 둔다 (여러 잔 동시에 만들 때)
+const pinned = list => list.length ? `<p class="cnt">펼쳐 둔 레시피 ${list.length}개</p><div class="rl">${list.map(r => fold(r, `<img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b></span><span class="g">${esc(r.glass)}${abvTag(r)}</span>`)).join("")}</div>` : "";
+function obar() {
+  const b = $("ob"); b.hidden = view !== "rec" || !OPEN.size;
+  b.querySelector("span").textContent = `펼친 레시피 ${OPEN.size}개`;
+}
+$("rec").addEventListener("click", ev => {
+  const b = ev.target.closest(".ri, .fold"); if (!b || !R) return;
+  const n = Number(b.dataset.n), it = b.closest(".it"), on = !OPEN.has(n);
+  on ? OPEN.add(n) : OPEN.delete(n);
+  // 같은 잔이 '펼쳐 둔 레시피'와 목록에 같이 있을 수 있어서 화면의 같은 번호를 모두 맞춘다
+  $("rec").querySelectorAll(`.it > .ri[data-n="${n}"]`).forEach(x => {
+    const w = x.parentElement; x.setAttribute("aria-expanded", String(on)); w.classList.toggle("on", on);
+    const ex = w.querySelector(".ex"); if (ex) ex.remove();
+    if (on) w.insertAdjacentHTML("beforeend", exBody(R.find(r => r.n === n)));
+  });
+  if (!on && b.classList.contains("fold") && it.getBoundingClientRect().top < 0) it.scrollIntoView({ block: "start" });
+  obar();
+});
 const abvTag = r => r.abv == null ? "" : r.abv === 0 ? `<span class="abv">논알콜</span>` : `<span class="abv${r.abv >= 18 ? " strong" : ""}">${esc(r.abv)}%</span>`;
 function drawRec() {
   if (!R) return;
@@ -443,12 +460,13 @@ function drawRec() {
   const byName = words.length ? hit.filter(r => words.every(w => r.nk.includes(w))) : hit;
   const byText = words.length ? hit.filter(r => !byName.includes(r)) : [];
   const why = r => { const w = words.find(w => !r.nk.includes(w)); return [...r.ing, ...r.steps, r.gar, r.glassFull].find(s => flat(s).includes(w)) || ""; };
-  const item = (r, sub) => `<button class="ri" data-n="${r.n}"><img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en && !r.quick ? `<small>${esc(r.en)}</small>` : ""}${r.quick ? `<small class="q">${esc(r.quick)}</small>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span></button>`;
-  $("rec").innerHTML = `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
+  const item = (r, sub) => fold(r, `<img src="img/${r.n}.webp" alt="" loading="lazy" width="56" height="56"><span><b>${esc(r.ko)}</b>${sub ? `<small class="why">${esc(sub.length > 40 ? sub.slice(0, 40) + "…" : sub)}</small>` : r.ko !== r.en ? `<small>${esc(r.en)}</small>` : ""}</span><span class="g">${esc(r.glass)}${abvTag(r)}</span>`);
+  const pin = R.filter(r => OPEN.has(r.n) && !hit.includes(r));
+  $("rec").innerHTML = pinned(pin) + `<p class="cnt">${hit.length === R.length ? `레시피 ${R.length}개` : `${R.length}개 중 ${hit.length}개`}</p>
     <div class="rl">${byName.map(r => item(r)).join("")}</div>
     ${byText.length ? `<p class="cnt">재료·만드는 법에 들어 있어요 ${byText.length}개</p><div class="rl">${byText.map(r => item(r, why(r))).join("")}</div>` : ""}
     ${hit.length ? "" : `<div class="empty"><b>맞는 레시피가 없어요</b>글자를 줄이거나 위 버튼을 '전체'로 바꿔 보세요.</div>`}`;
-  $("rec").querySelectorAll(".ri").forEach(b => b.addEventListener("click", () => showRec(Number(b.dataset.n))));
+  obar();
 }
 function showRec(n) {
   const r = R.find(x => x.n === n); if (!r) return;
@@ -473,5 +491,6 @@ function closeRec(silent) {
 }
 window.addEventListener("popstate", () => { if (cur) closeRec(); });
 
+$("obx").addEventListener("click", () => { OPEN.clear(); drawRec(); });
 rt ? start() : showLogin("");
 </script></body></html>
